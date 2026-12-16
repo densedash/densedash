@@ -122,6 +122,94 @@ test("clicking a native checkbox toggles exactly once and preserves search focus
   expect(container.querySelectorAll('[data-slot="filter-popup"]')).toHaveLength(3);
 });
 
+const custom = [
+  {
+    ...items[0],
+    items: [
+      {
+        ...items[0].items[0],
+        operators: [
+          { id: "all", label: "Includes all of" },
+          { id: "some", label: "Includes any of" },
+        ],
+      },
+    ],
+  },
+] as const;
+
+test("a nested field starts with its first custom operator and keeps the chosen operator across value edits", async () => {
+  const changes: (readonly Filter.Value<"stage", "all" | "some">[])[] = [];
+  const { container } = await mount(
+    <Filter.Root items={custom} onValueChange={(value) => changes.push(value)}>
+      <Filter.Trigger />
+      <Filter.Chips />
+      <Filter.Popup />
+    </Filter.Root>,
+  );
+  await enterValues(container);
+  await key("Enter");
+  const operator = get({ container, selector: '[data-slot="filter-chip-operator"]' });
+  expect(operator.textContent).toBe("Includes all of");
+  await click(operator);
+  expect(
+    [...container.querySelectorAll('[role="option"]')].map((row) => row.getAttribute("aria-label")),
+  ).toEqual(["Includes all of", "Includes any of"]);
+  await key("End");
+  await key("Enter");
+  expect(operator.textContent).toBe("Includes any of");
+  expect(document.activeElement).toBe(operator);
+  await click(get({ container, selector: '[data-slot="filter-chip-value"]' }));
+  await key("End");
+  await key("Enter");
+  expect(changes.at(-1)).toEqual([
+    { field: "stage", operator: "some", values: ["todo", "progress"] },
+  ]);
+  await click(get({ container, selector: '[data-slot="filter-remove"]' }));
+  await enterValues(container);
+  await key("Enter");
+  expect(changes.at(-1)).toEqual([{ field: "stage", operator: "all", values: ["todo"] }]);
+});
+
+test("controlled custom operators can be canceled and never change another field's menu", async () => {
+  const definitions = [
+    ...custom,
+    { type: "field", id: "priority", label: "Priority", options: [{ value: "p1", label: "High" }] },
+  ] as const;
+  const requested: string[] = [];
+  const { container } = await mount(
+    <Filter.Root
+      items={definitions}
+      value={[
+        { field: "stage", operator: "some", values: ["todo"] },
+        { field: "priority", operator: "in", values: ["p1"] },
+      ]}
+      onValueChange={(next, details) => {
+        requested.push(next[0]!.operator);
+        details.cancel();
+      }}
+    >
+      <Filter.Trigger />
+      <Filter.Chips />
+      <Filter.Popup />
+    </Filter.Root>,
+  );
+  const first = get({ container, selector: '[aria-label="Change Stage operator"]' });
+  await click(first);
+  await click(get({ container, selector: '[role="option"][aria-label="Includes all of"]' }));
+  expect(requested).toEqual(["all"]);
+  expect(first.textContent).toBe("Includes any of");
+  expect(
+    get({ container, selector: '[role="option"][aria-selected=true]' }).getAttribute("aria-label"),
+  ).toBe("Includes any of");
+  await key("Escape");
+  const second = get({ container, selector: '[aria-label="Change Priority operator"]' });
+  expect(second.textContent).toBe("is");
+  await click(second);
+  expect(
+    [...container.querySelectorAll('[role="option"]')].map((row) => row.getAttribute("aria-label")),
+  ).toEqual(["is any of", "is not"]);
+});
+
 test("controlled selections stay at the consumer value until new props arrive", async () => {
   const requests: (readonly Filter.Value<"stage">[])[] = [];
   const { container, render } = await mount(

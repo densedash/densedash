@@ -164,7 +164,12 @@ function Stack({ menu, ...props }: PopupProps & { menu: OpenMenu }): ReactElemen
               entry.field === operatorField ? { ...entry, operator: item.id } : entry,
             )
           : item.kind === "value"
-            ? toggled({ value: context.value, field: item.field, option: item.value })
+            ? toggled({
+                items: context.items,
+                value: context.value,
+                field: item.field,
+                option: item.value,
+              })
             : context.value;
       const changed = context.change(
         next,
@@ -205,6 +210,6 @@ function Stack({ menu, ...props }: PopupProps & { menu: OpenMenu }): ReactElemen
     </div>
   );
 }
-function firstItem(items: readonly Item[], page: Page): string | null {
+function firstItem(items: readonly Item<string, string>[], page: Page): string | null {
   return menuItems({ items, page, search: "" }).find((item) => !item.disabled)?.id ?? null;
 }

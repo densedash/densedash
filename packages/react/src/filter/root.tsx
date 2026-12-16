@@ -20,12 +20,12 @@ export interface RootState {
   readonly open: boolean;
   readonly count: number;
 }
-export interface RootProps<Id extends string>
+export interface RootProps<Id extends string, Custom extends string = never>
   extends ElementAttributes<HTMLDivElement>, PartProps<RootState> {
-  readonly items: readonly Item<Id>[];
-  readonly value?: readonly Value<NoInfer<Id>>[];
-  readonly defaultValue?: readonly Value<NoInfer<Id>>[];
-  readonly onValueChange?: ValueChange<NoInfer<Id>>;
+  readonly items: readonly Item<Id, Custom>[];
+  readonly value?: readonly Value<NoInfer<Id>, NoInfer<Custom>>[];
+  readonly defaultValue?: readonly Value<NoInfer<Id>, NoInfer<Custom>>[];
+  readonly onValueChange?: ValueChange<NoInfer<Id>, NoInfer<Custom>>;
   /** Optional page-wide opener command. Supply filter.open in the layer's preset/overrides. */
   readonly keys?: KeyLayer;
   readonly children?: ReactNode;
@@ -52,7 +52,7 @@ function OpenKeys({ keys }: { keys: KeyLayer }): null {
 }
 
 /** Owns definitions, selections and one popup stack. Popup and keys require Densedash.Provider. */
-export function Root<const Id extends string>({
+export function Root<const Id extends string, const Custom extends string = never>({
   items,
   value,
   defaultValue = [],
@@ -64,10 +64,10 @@ export function Root<const Id extends string>({
   className,
   style,
   ...props
-}: RootProps<Id>): ReactElement {
+}: RootProps<Id, Custom>): ReactElement {
   const id = useId();
   const trigger = useRef<HTMLElement | null>(null);
-  const [uncontrolled, setUncontrolled] = useState<readonly Value[]>(defaultValue);
+  const [uncontrolled, setUncontrolled] = useState<readonly Value<string, string>[]>(defaultValue);
   const [open, setOpen] = useState<OpenMenu | null>(null);
   const selected = value ?? uncontrolled;
   const context: FilterContextValue = {
@@ -97,7 +97,7 @@ export function Root<const Id extends string>({
         },
       };
       // Only ids from these trusted definitions reach the change path.
-      onValueChange?.(next as readonly Value<Id>[], details);
+      onValueChange?.(next as readonly Value<Id, Custom>[], details);
       if (canceled) return false;
       if (value === undefined) setUncontrolled(next);
       return true;
@@ -215,7 +215,7 @@ export function Chips({
             })
           }
         >
-          {operatorLabel(entry)}
+          {operatorLabel({ value: entry, field: definition })}
         </button>
         <button
           type="button"

@@ -9,6 +9,7 @@ export type {
   Option,
   Value,
   Operator,
+  OperatorOption,
   ChangeReason,
   MenuItem,
 } from "./context.js";

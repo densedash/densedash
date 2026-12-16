@@ -298,7 +298,9 @@ export function Panel({
           aria-controls={listId}
           aria-activedescendant={activeItem ? optionId(activeIndex) : undefined}
           value={layer.search}
-          placeholder={depth === 0 ? "Add filter…" : `Filter ${label.toLowerCase()}…`}
+          placeholder={
+            layer.page.kind === "root" ? "Add filter…" : `Search ${label.toLowerCase()}…`
+          }
           onFocus={() => {
             keepOptionFocus.current = false;
             onLayerFocus(depth);
@@ -333,9 +335,11 @@ export function Panel({
         )}
       </div>
       <div data-slot="filter-hint">
-        {items.some((item) => item.kind === "value")
-          ? "Space toggle · Enter apply"
-          : "↑ ↓ navigate · → open"}{" "}
+        {layer.page.kind === "operator"
+          ? "↑ ↓ navigate · Enter select"
+          : items.some((item) => item.kind === "value")
+            ? "Space toggle · Enter apply"
+            : "↑ ↓ navigate · → open"}{" "}
         · Esc close
       </div>
     </>
