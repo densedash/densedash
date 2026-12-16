@@ -1,5 +1,12 @@
 # @densedash/plugin-effect
 
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @densedash/core@0.5.0
+
 ## 0.1.4
 
 ### Patch Changes

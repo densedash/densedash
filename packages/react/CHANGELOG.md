@@ -1,5 +1,16 @@
 # @densedash/react
 
+## 0.5.0
+
+### Minor Changes
+
+- [`1eb0220`](https://github.com/densedash/densedash/commit/1eb02202188de38b753f0a8566fdb5d270a00ecf) Thanks [@AnthonyAltieri](https://github.com/AnthonyAltieri)! - Allow each Filter field to define a searchable list of custom operators. The first operator is the default for new selections. Chips show the chosen label and preserve the operator when values change. Fields without custom operators keep the built-in choices.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @densedash/core@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

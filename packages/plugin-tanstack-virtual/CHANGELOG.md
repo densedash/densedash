@@ -1,5 +1,12 @@
 # @densedash/plugin-tanstack-virtual
 
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [[`1eb0220`](https://github.com/densedash/densedash/commit/1eb02202188de38b753f0a8566fdb5d270a00ecf)]:
+  - @densedash/react@0.5.0
+
 ## 0.2.2
 
 ### Patch Changes
